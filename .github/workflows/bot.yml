@@ -1,0 +1,67 @@
+name: Tradingbot
+
+on:
+  schedule:
+    - cron: "17 0 * * *"   # elke nacht 00:17 UTC (01:17 in de winter, 02:17 in de zomer)
+  workflow_dispatch:
+    inputs:
+      taak:
+        description: "Wat moet de bot doen?"
+        type: choice
+        default: dag
+        options: [dag, test]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tradingbot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Bot draaien
+        run: python bot.py ${{ inputs.taak || 'dag' }}
+      - name: Resultaten opslaan
+        run: |
+          git config user.name "tradingbot"
+          git config user.email "tradingbot@users.noreply.github.com"
+          git add data site
+          git diff --cached --quiet || git commit -m "Resultaten van $(date -u +%F)"
+          git pull --rebase
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  dashboard:
+    needs: bot
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.zet.outputs.page_url }}
+    steps:
+      - id: zet
+        uses: actions/deploy-pages@v5
+
+  melding:
+    needs: bot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Seintje als een koersbron niet werkte
+        run: |
+          if [ -f data/fout.txt ]; then cat data/fout.txt; exit 1; fi
