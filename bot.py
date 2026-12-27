@@ -37,16 +37,16 @@ MIN_LEERDAGEN = 400
 # strategie: "ai" of "boekregel" (koop de sterkste stijger zolang die boven zijn 50-daags gemiddelde ligt)
 POTJES = {
     "bitcoin": dict(
-        naam="Bitcoin", strategie="ai", soort="crypto", activa=["BTC"], max_posities=1,
+        naam="Bitcoin", strategie="boekregel", soort="crypto", activa=["BTC"], max_posities=1,
         max_deel=1.0, kosten=0.003, noodrem=0.25),
     "aandelen": dict(
-        naam="Amerikaanse aandelen", strategie="ai", soort="aandelen", max_posities=3,
+        naam="Amerikaanse aandelen", strategie="boekregel", soort="aandelen", max_posities=3,
         max_deel=1 / 3, kosten=0.002, noodrem=0.25,
         activa=["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "BRK-B", "JPM", "V",
                 "UNH", "XOM", "JNJ", "PG", "HD", "KO", "PEP", "COST", "WMT", "DIS",
                 "NFLX", "AMD", "INTC", "CSCO", "BA", "CAT", "MCD", "NKE", "PFE", "T"]),
     "memecoins": dict(
-        naam="Memecoins", strategie="ai", soort="crypto", max_posities=1,
+        naam="Memecoins", strategie="boekregel", soort="crypto", max_posities=1,
         max_deel=0.5, kosten=0.005, noodrem=0.40,
         activa=["DOGE", "SHIB", "PEPE", "BONK", "FLOKI", "WIF"]),
 }
